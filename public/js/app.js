@@ -101,11 +101,14 @@ function initBatchUpload() {
         if (files.length === 0) return;
 
         if (!isPro && files.length > 1) {
-            listEl.innerHTML = '<div class="notice show">Free plan supports 1 file at a time. Unlock Pro ($19 one-time) to scrub unlimited .log / .env / .json / .csv files in one batch.</div>';
+            const notice = document.createElement('div');
+            notice.className = 'notice show';
+            notice.textContent = 'Free plan supports 1 file at a time. Unlock Pro ($19 one-time) to scrub unlimited .log / .env / .json / .csv files in one batch.';
+            listEl.replaceChildren(notice);
             return;
         }
 
-        listEl.innerHTML = '';
+        listEl.replaceChildren();
         for (const file of files) {
             const text = await file.text();
             const { redactedText, mapping, stats } = redactText(text, { isPro, existingMap: currentMapping });
@@ -116,7 +119,22 @@ function initBatchUpload() {
             const url = URL.createObjectURL(blob);
             const row = document.createElement('div');
             row.className = 'mapping-row';
-            row.innerHTML = `<span><strong>${file.name}</strong> — ${stats.totalReplacements} items masked</span><a href="${url}" download="redacted-${file.name}" class="btn" style="padding:4px 10px;text-decoration:none;">Download Clean File</a>`;
+            const summary = document.createElement('span');
+            const name = document.createElement('strong');
+            name.textContent = file.name;
+            const count = document.createElement('span');
+            count.textContent = ` — ${stats.totalReplacements} items masked`;
+            summary.append(name, count);
+
+            const download = document.createElement('a');
+            download.href = url;
+            const safeName = file.name.replace(/[/\\\x00-\x1f\x7f]/g, '_');
+            download.download = `redacted-${safeName || 'file'}`;
+            download.className = 'btn';
+            download.style.padding = '4px 10px';
+            download.style.textDecoration = 'none';
+            download.textContent = 'Download Clean File';
+            row.append(summary, download);
             listEl.appendChild(row);
         }
     }
