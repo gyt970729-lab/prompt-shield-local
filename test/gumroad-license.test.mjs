@@ -16,7 +16,8 @@ test('proxy uses form encoding, disables counting and returns the rejection JSON
         assert.equal(url, 'https://api.gumroad.com/v2/licenses/verify');
         assert.equal(init.method, 'POST');
         assert.equal(init.headers['Content-Type'], 'application/x-www-form-urlencoded');
-        assert.equal(init.redirect, 'error');
+        assert.equal(init.headers.Accept, 'application/json');
+        assert.equal(init.redirect, 'manual');
         assert.deepEqual(Object.fromEntries(init.body), {
             product_id: productId, license_key: 'TEST +&=', increment_uses_count: 'false',
         });
@@ -67,4 +68,16 @@ test('client accepts successful Gumroad purchases but not invalid, refunded or c
     assert.equal((await validateLicenseKey('TEST')).valid, true);
     assert.equal(loadSavedLicense().status, 'granted');
     assert.equal(Object.hasOwn(loadSavedLicense(), 'key'), false);
+});
+
+test('proxy distinguishes a non-JSON upstream error from an invalid license', async (t) => {
+    t.mock.method(globalThis, 'fetch', async () => new Response('upstream error', { status: 403 }));
+    const result = await onRequestPost({ request: request({ product_id: productId, license_key: 'TEST' }) });
+    assert.equal(result.status, 502);
+    assert.deepEqual(await result.json(), {
+        success: false,
+        message: 'Could not verify the license with Gumroad. Please try again.',
+        error: 'upstream_non_json',
+        upstream_status: 403,
+    });
 });

@@ -22,23 +22,36 @@ export async function onRequestPost({ request }) {
         return json({ success: false, message: 'A license key and the matching product ID are required.' }, 400);
     }
 
+    let response;
     try {
-        const response = await fetch(VERIFY_URL, {
+        response = await fetch(VERIFY_URL, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                Accept: 'application/json',
+            },
             body: new URLSearchParams({
                 product_id: body.product_id,
                 license_key: licenseKey,
                 increment_uses_count: 'false',
             }),
-            redirect: 'error',
+            redirect: 'manual',
         });
+    } catch {
+        return json({ success: false, message: 'Could not reach Gumroad. Please try again.', error: 'upstream_unreachable' }, 502);
+    }
 
+    try {
         const data = await response.json();
         // A rejected key is a completed check, not a browser resource error.
         const status = response.status === 404 && data?.success === false ? 200 : response.status;
         return json(data, status);
     } catch {
-        return json({ success: false, message: 'Could not verify the license with Gumroad. Please try again.' }, 502);
+        return json({
+            success: false,
+            message: 'Could not verify the license with Gumroad. Please try again.',
+            error: 'upstream_non_json',
+            upstream_status: response.status,
+        }, 502);
     }
 }
