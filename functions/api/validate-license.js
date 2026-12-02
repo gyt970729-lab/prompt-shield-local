@@ -1,42 +1,44 @@
-/**
- * Cloudflare Pages Function — Zero-secret CORS-safe proxy to Polar.sh Customer Portal Validate API.
- * Runs within Cloudflare Pages Functions free tier (100,000 requests/day).
- */
-export async function onRequestPost(context) {
+const PRODUCT_ID = 'oR_0RwhAkuDpTKPt9OqKWw==';
+const VERIFY_URL = 'https://api.gumroad.com/v2/licenses/verify';
+const HEADERS = {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+};
+
+function json(body, status) {
+    return new Response(JSON.stringify(body), { status, headers: HEADERS });
+}
+
+export async function onRequestPost({ request }) {
+    let body;
     try {
-        const body = await context.request.json();
-        const { key, organization_id, benefit_id } = body || {};
-        if (!key || !organization_id) {
-            return new Response(JSON.stringify({ error: 'key and organization_id are required' }), {
-                status: 400,
-                headers: { 'Content-Type': 'application/json' },
-            });
-        }
+        body = await request.json();
+    } catch {
+        return json({ success: false, message: 'Expected a JSON request.' }, 400);
+    }
 
-        const polarPayload = { key, organization_id };
-        if (benefit_id) polarPayload.benefit_id = benefit_id;
+    const licenseKey = typeof body?.license_key === 'string' ? body.license_key.trim() : '';
+    if (!licenseKey || body?.product_id !== PRODUCT_ID) {
+        return json({ success: false, message: 'A license key and the matching product ID are required.' }, 400);
+    }
 
-        const polarRes = await fetch('https://api.polar.sh/v1/customer-portal/license-keys/validate', {
+    try {
+        const response = await fetch(VERIFY_URL, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Polar-Version': '2026-10',
-            },
-            body: JSON.stringify(polarPayload),
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({
+                product_id: body.product_id,
+                license_key: licenseKey,
+                increment_uses_count: 'false',
+            }),
+            redirect: 'error',
         });
 
-        const data = await polarRes.text();
-        return new Response(data, {
-            status: polarRes.status,
-            headers: {
-                'Content-Type': 'application/json',
-                'Cache-Control': 'no-store',
-            },
-        });
-    } catch (err) {
-        return new Response(JSON.stringify({ error: 'Proxy validation failed', detail: err.message }), {
-            status: 500,
-            headers: { 'Content-Type': 'application/json' },
-        });
+        const data = await response.json();
+        // A rejected key is a completed check, not a browser resource error.
+        const status = response.status === 404 && data?.success === false ? 200 : response.status;
+        return json(data, status);
+    } catch {
+        return json({ success: false, message: 'Could not verify the license with Gumroad. Please try again.' }, 502);
     }
 }

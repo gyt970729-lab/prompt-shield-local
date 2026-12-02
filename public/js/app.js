@@ -1,5 +1,5 @@
 import { redactText, restoreText, FREE_ENTITY_LIMIT } from './redactor.js';
-import { POLAR_CONFIG, loadSavedLicense, clearSavedLicense, validateLicenseKey } from './polar.js';
+import { GUMROAD_CONFIG, loadSavedLicense, clearSavedLicense, validateLicenseKey } from './polar.js';
 
 let currentMapping = {};
 let isPro = Boolean(loadSavedLicense());
@@ -151,13 +151,13 @@ function initBatchUpload() {
 function initModal() {
     const backdrop = $('#proModal');
     $('#openProBtn').addEventListener('click', () => {
-        $('#checkoutLink').href = POLAR_CONFIG.checkoutUrl;
+        $('#checkoutLink').href = GUMROAD_CONFIG.checkoutUrl;
         backdrop.classList.add('open');
     });
     $('#closeModalBtn').addEventListener('click', () => backdrop.classList.remove('open'));
     $('#validateKeyBtn').addEventListener('click', async () => {
         const status = $('#licenseStatus');
-        status.textContent = 'Validating license key with Polar.sh...';
+        status.textContent = 'Validating license key with Gumroad...';
         const res = await validateLicenseKey($('#licenseKeyInput').value);
         if (res.valid) {
             isPro = true;
