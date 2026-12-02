@@ -1,0 +1,12 @@
+{
+  "name": "prompt-shield-local",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "100% local in-browser AI Prompt, Log & Config PII/Secret Redactor with reversible restore. Zero server upload. Cloudflare Pages + Polar.sh.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

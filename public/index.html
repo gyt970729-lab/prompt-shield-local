@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PromptShield Local — 100% Offline AI Prompt, Log &amp; API-Key Redactor</title>
+  <meta name="description" content="Mask API keys, emails, IPs, JWTs, credit cards, and PII locally in your browser before pasting into ChatGPT, Claude, Gemini, or Cursor. Zero server uploads. One-click reversible restore." />
+  <link rel="stylesheet" href="./css/style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "PromptShield Local",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web Browser (100% Client-Side)",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "100% local in-browser PII and secret redactor with reversible placeholder restore for AI prompts, logs, .env, and JSON files."
+  }
+  </script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>PromptShield Local</h1>
+        <p>100% In-Browser PII &amp; API-Key Redactor with Reversible Restore — Zero Server Uploads</p>
+      </div>
+      <div class="badges">
+        <span class="badge">100% Local &amp; Offline</span>
+        <span id="planBadge" class="badge">Free Plan (Up to 10 entities)</span>
+        <button id="openProBtn" class="btn primary" type="button">Unlock Pro ($19 One-Time)</button>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Tool modes">
+      <button class="tab-btn active" data-tab="tab-redact" type="button">1. Mask Prompt / Logs</button>
+      <button class="tab-btn" data-tab="tab-restore" type="button">2. Restore AI Reply</button>
+      <button class="tab-btn" data-tab="tab-batch" type="button">3. Batch Files (.env / .log / .json)</button>
+    </nav>
+
+    <section id="tab-redact" class="panel active">
+      <div class="stats-bar">
+        <span>Unique Entities Masked: <strong id="statUnique">0</strong></span>
+        <span>Total Replacements: <strong id="statTotal">0</strong></span>
+        <span>Quota: <strong id="statMode">0/10</strong></span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Raw Prompt, Log, or Config</h2>
+          <textarea id="sourceInput" placeholder="Paste sensitive prompts, stack traces, .env files, or JSON payloads here. Everything stays in your browser RAM."></textarea>
+          <div style="margin-top:10px;">
+            <input id="customTermsInput" type="text" placeholder="Pro: Custom sensitive terms to mask (comma-separated, e.g., Project Apollo, Acme Corp)" />
+          </div>
+          <div class="toolbar">
+            <button id="redactBtn" class="btn primary" type="button">Mask Sensitive Data</button>
+            <button id="loadSampleBtn" class="btn" type="button">Load Sample Log</button>
+          </div>
+          <div id="limitNotice" class="notice"></div>
+        </div>
+
+        <div class="card">
+          <h2>Safe Output (Ready for ChatGPT / Claude / Cursor)</h2>
+          <textarea id="redactedOutput" readonly placeholder="Masked text with deterministic placeholders like [API_KEY_1] and [EMAIL_1] appears here..."></textarea>
+          <div class="toolbar">
+            <button id="copyRedactedBtn" class="btn success" type="button">Copy Safe Prompt</button>
+            <button id="sendToRestoreBtn" class="btn" type="button">Test Reversible Restore &rarr;</button>
+          </div>
+          <div class="mapping-list" id="mappingList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-restore" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Paste AI Reply Containing Placeholders</h2>
+          <textarea id="aiReplyInput" placeholder="Paste the LLM response containing [EMAIL_1], [API_KEY_1], etc."></textarea>
+          <div class="toolbar">
+            <button id="restoreBtn" class="btn primary" type="button">Restore Original Values Locally</button>
+            <span id="restoreStatus" style="font-size:0.85rem;color:#94a3b8;"></span>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Restored Output</h2>
+          <textarea id="restoredOutput" readonly placeholder="Your restored text with original values appears here..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-batch" class="panel">
+      <div class="card">
+        <h2>Batch File Scrubber (.env, .log, .json, .csv, .txt, .md)</h2>
+        <div id="batchDropzone" class="dropzone">
+          Drop files here or click to select (Free: 1 file at a time &bull; Pro: Unlimited batch files)
+        </div>
+        <input id="batchFileInput" type="file" multiple accept=".txt,.log,.json,.csv,.env,.md,.yaml,.yml" style="display:none;" />
+        <div id="batchResults" style="margin-top:16px;"></div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Built by <strong>gytlabs</strong> &bull; Runs 100% locally in your browser (verify in DevTools Network tab).</span>
+      <span><a href="https://github.com/gyt970729-lab/prompt-shield-local" target="_blank" rel="noopener">GitHub</a></span>
+    </footer>
+  </div>
+
+  <div id="proModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+    <div class="modal">
+      <h3 id="proModalTitle">Unlock PromptShield Local Pro ($19 One-Time)</h3>
+      <p>Unlimited entity redaction per paste, custom sensitive-term lists, and unlimited batch file scrubbing. Verified securely via Polar.sh.</p>
+      <a id="checkoutLink" href="https://polar.sh/gytlabs" target="_blank" rel="noopener" class="btn primary" style="display:inline-block;text-decoration:none;margin-bottom:14px;">Get Pro License Key on Polar.sh &rarr;</a>
+      <input id="licenseKeyInput" type="text" placeholder="Enter your Polar license key..." />
+      <div class="toolbar">
+        <button id="validateKeyBtn" class="btn success" type="button">Activate License</button>
+        <button id="clearKeyBtn" class="btn ghost" type="button">Clear</button>
+        <button id="closeModalBtn" class="btn" type="button">Close</button>
+      </div>
+      <div id="licenseStatus" class="status-msg"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
