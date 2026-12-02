@@ -4,9 +4,9 @@
  */
 
 export const POLAR_CONFIG = {
-    organizationId: 'YOUR_POLAR_ORGANIZATION_ID',
-    benefitId: 'YOUR_POLAR_BENEFIT_ID',
-    checkoutUrl: 'https://polar.sh/gytlabs',
+    organizationId: 'a1274cba-78c3-4103-a9a6-48a6aa4a9f97',
+    benefitId: 'fcaba4ab-968c-45ad-b432-b6bc83d6ba41',
+    checkoutUrl: 'https://buy.polar.sh/polar_cl_GISG0H2EHCue6oAjLtg37j7CgR1Pn8XcJae2g1iPB8G',
     storageKey: 'promptshield_pro_license_v1',
 };
 
